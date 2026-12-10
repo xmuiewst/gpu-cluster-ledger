@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPU 台账证书安装</title>
+  <link rel="stylesheet" href="/trust.css">
+</head>
+<body>
+  <main>
+    <p class="eyebrow">GPU LEDGER · SECURE ACCESS</p>
+    <h1>安装台账根证书</h1>
+    <p class="lead">台账证书已经更新。安装当前根证书后，Chrome、Edge、Safari 会正常显示安全连接。</p>
+
+    <section class="platform">
+      <div class="platform-title"><span aria-hidden="true">⊞</span><h2>Windows</h2></div>
+      <p class="formats">适用于 Google Chrome、Microsoft Edge 和 Windows 证书管理器</p>
+      <ol>
+        <li><a class="button" href="/gpu-ledger-ca-windows.zip" download>下载 Windows 证书包 · .zip</a></li>
+        <li>在下载目录右键压缩包，选择“全部解压缩”。</li>
+        <li>打开解压后的文件夹，双击 .cer 证书，选择“安装证书 → 当前用户”。</li>
+        <li>选择“将所有证书放入下列存储 → 受信任的根证书颁发机构”。</li>
+        <li>完成后关闭全部 Chrome 和 Edge 窗口，再重新打开台账。</li>
+      </ol>
+      <p class="alternate">如果浏览器可以正常保存证书，也可以 <a href="/gpu-ledger-ca-windows.cer" download>直接下载 .cer</a>。</p>
+    </section>
+
+    <section class="platform">
+      <div class="platform-title"><span aria-hidden="true">●</span><h2>Apple</h2></div>
+      <p class="formats">适用于 iPhone、iPad 和 macOS</p>
+      <ol>
+        <li><a class="button" href="/gpu-ledger-ca-apple.mobileconfig">下载 Apple 描述文件 · .mobileconfig</a></li>
+        <li>在“设置 → 通用 → VPN 与设备管理”中完成描述文件安装。</li>
+        <li>在“设置 → 通用 → 关于本机 → 证书信任设置”中开启“GPU Ledger Local CA”的完全信任。</li>
+        <li>macOS 还需在“钥匙串访问”中把该证书的 SSL 信任设置为“始终信任”。</li>
+      </ol>
+    </section>
+
+    <section class="platform">
+      <div class="platform-title"><span aria-hidden="true">◆</span><h2>Linux 与 Firefox</h2></div>
+      <p class="formats">适用于 Firefox、Chromium 和 Linux 系统证书管理器</p>
+      <ol>
+        <li><a class="button" href="/gpu-ledger-ca-linux.crt" download>下载 Linux / Firefox 证书 · .crt</a></li>
+        <li>Firefox 中打开“设置 → 隐私与安全 → 证书 → 查看证书”。</li>
+        <li>在“证书颁发机构”中导入文件，并勾选信任该 CA 识别网站。</li>
+        <li>其他浏览器则在系统的证书管理界面中导入并信任。</li>
+      </ol>
+    </section>
+
+    <section class="platform" {{APK_HIDDEN}}>
+      <div class="platform-title"><span aria-hidden="true">▲</span><h2>Android</h2></div>
+      <p class="formats">Android 安装包已内置当前根证书，无需安装系统证书</p>
+      <ol>
+        <li><a class="button" href="/gpu-ledger-app.apk" download>下载 GPU 台账 Android 应用 · APK</a></li>
+        <li>打开下载的 APK。Android 首次安装时会询问是否允许当前浏览器或文件管理器安装未知应用。</li>
+        <li>安装完成后打开“GPU 台账”，使用服务器系统账户登录。</li>
+      </ol>
+      <p class="alternate">仅在 Android 浏览器中访问网页时，才需要 <a href="/gpu-ledger-ca-android.crt" download>下载系统证书</a> 并按系统提示安装。</p>
+    </section>
+
+    <section class="fingerprint">
+      <h2>核对 SHA-256 指纹</h2>
+      <p class="formats">根证书</p>
+      <code>{{FINGERPRINT}}</code>
+      <p class="formats">Android APK</p>
+      <code>{{APK_SHA256}}</code>
+    </section>
+
+    <p class="note">根证书只需安装一次。旧的“GPU Ledger Local CA Legacy”可以由设备中删除。</p>
+  </main>
+</body>
+</html>

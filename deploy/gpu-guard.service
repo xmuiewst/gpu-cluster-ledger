@@ -1,0 +1,21 @@
+[Unit]
+Description=Kill non-Slurm GPU processes for restricted GPU users
+After=slurmd.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gpu-guard.sh
+User=root
+Group=root
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=CAP_KILL CAP_DAC_READ_SEARCH
+TimeoutStartSec=30s

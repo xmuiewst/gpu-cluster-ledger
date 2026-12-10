@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b36">
+  <meta name="description" content="gpu-a 和 gpu-b 的实时服务器使用台账">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GPU 台账">
+  <title>GPU 台账 · 集群资源监控</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="masthead">
+    <div class="shell topbar">
+      <a class="brand" href="#main">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>GPU 台账</span>
+      </a>
+      <nav id="section-nav" hidden aria-label="台账导航">
+        <a href="#overview">概览</a>
+        <a href="#accounts">账户</a>
+        <a href="#tasks">任务</a>
+      </nav>
+      <div class="top-actions">
+        <span class="top-label" id="identity-label">GPU 台账</span>
+        <label class="scope-picker" id="admin-view-switch" title="切换管理员台账和个人台账" hidden>
+          <select id="ledger-scope" aria-label="台账视图">
+            <option value="admin">管理员台账</option>
+            <option value="personal">个人台账</option>
+          </select>
+        </label>
+        <label class="theme-picker" title="选择显示模式">
+          <svg class="theme-icon system" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="13" rx="2"/>
+            <path d="M8 21h8M10 17v4M14 17v4"/>
+          </svg>
+          <svg class="theme-icon sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.8"/>
+            <path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/>
+          </svg>
+          <svg class="theme-icon moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/>
+          </svg>
+          <select id="theme-mode" aria-label="显示模式">
+            <option value="auto">跟随系统</option>
+            <option value="light">白天</option>
+            <option value="dark">黑夜</option>
+          </select>
+        </label>
+        <button id="logout" class="logout" type="button" hidden>退出登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <section id="login" class="login panel" hidden aria-labelledby="login-title">
+      <span class="brand-icon hero-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1 id="login-title" tabindex="-1">打开 GPU 台账</h1>
+      <p class="muted">使用本服务器的账户登录。成员只能查看自己的任务、队列、GPU 和账户用量。</p>
+      <form id="login-form" method="post" action="/login" autocomplete="on">
+        <label for="login-username">用户名</label>
+        <input id="login-username" name="username" type="text" placeholder="系统用户名" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="login-password">密码</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit" aria-describedby="login-remember">登录 <span aria-hidden="true">↗</span></button>
+      </form>
+      <p id="login-error" role="alert"></p>
+      <p id="login-remember" class="muted sub">浏览器可能会提示保存密码，下次登录时可自动填充。连续空闲 24 小时后需要重新登录。</p>
+    </section>
+
+    <div id="loading" class="placeholder" role="status">正在连接台账…</div>
+    <div id="dashboard" hidden>
+      <section class="intro" id="overview">
+        <div>
+          <h1 id="overview-title">集群资源概览</h1>
+          <p class="muted" id="overview-copy">查看两台服务器的资源占用、账户用量和任务。</p>
+        </div>
+        <div class="refresh-meta">
+          <div>
+            <span id="live-status" class="pill" role="status">等待采样</span>
+            <span id="sample-time" class="muted tabular"></span>
+          </div>
+          <button id="refresh" type="button" class="quiet">刷新 <span aria-hidden="true">↻</span></button>
+        </div>
+      </section>
+      <p class="notice" id="connection-notice" role="status" hidden></p>
+      <p class="notice" id="health-notice" role="status" hidden></p>
+      <p class="notice" id="logout-error" role="alert"></p>
+      <div class="summary" id="summary"></div>
+
+      <div class="overview-grid">
+        <section class="panel trend" aria-labelledby="trend-title">
+          <div class="section-head">
+            <div>
+              <h2 id="trend-title">负载趋势</h2>
+              <p class="muted sub" id="trend-subtitle">趋势每分钟聚合</p>
+            </div>
+            <div class="control">
+              <label class="sr-only" for="trend-range">趋势时间范围</label>
+              <select id="trend-range">
+                <option value="30">近 30 分钟</option>
+                <option value="60">近 1 小时</option>
+                <option value="120">近 2 小时</option>
+                <option value="1440">近 1 天</option>
+                <option value="7200">近 5 天</option>
+              </select>
+              <button id="export-history" type="button" class="quiet">导出</button>
+            </div>
+          </div>
+          <div id="chart-nodes" class="segments" aria-label="趋势节点"></div>
+          <div class="plot-wrap">
+            <canvas id="trend-chart" role="img" aria-label="CPU、内存和 GPU 负载趋势"></canvas>
+            <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+          </div>
+          <ul class="legend" aria-label="图例">
+            <li><i class="dot gpu"></i><span id="legend-gpu">GPU 负载</span></li>
+            <li><i class="dot memory"></i><span id="legend-memory">内存</span></li>
+            <li><i class="dot cpu"></i><span id="legend-cpu">CPU</span></li>
+          </ul>
+        </section>
+
+        <section class="panel nodes" aria-labelledby="nodes-title">
+          <div class="section-head">
+            <div><h2 id="nodes-title">节点资源</h2><p class="muted sub" id="nodes-subtitle">CPU、系统内存与磁盘</p></div>
+          </div>
+          <div id="node-cards"></div>
+        </section>
+      </div>
+
+      <section class="inventory" aria-labelledby="gpu-title">
+        <div class="section-head">
+          <div><h2 id="gpu-title">GPU 设备</h2><p class="muted sub" id="gpu-subtitle">负载、显存、温度与功耗</p></div>
+          <span id="gpu-count" class="muted sub"></span>
+        </div>
+        <div id="gpu-cards" class="gpu-grid"></div>
+      </section>
+
+      <details class="panel disclosure" id="accounts" open>
+        <summary>
+          <span><span class="disclosure-title">账户用量</span><span class="muted sub summary-sub" id="account-subtitle">按节点查看</span></span>
+          <span class="disclosure-side"><span id="account-count" class="muted sub"></span><i aria-hidden="true"></i></span>
+        </summary>
+        <div class="detail-body">
+          <div class="filters" id="account-filters">
+            <label>节点 <select id="account-node"></select></label>
+            <label>账户 <select id="account-name"></select></label>
+          </div>
+          <div class="filters account-tools" id="account-tools">
+            <label>搜索 <input id="account-search" type="search" placeholder="用户名" autocomplete="off"></label>
+            <label>排序
+              <select id="account-sort">
+                <option value="name">用户名</option>
+                <option value="cpu">CPU</option>
+                <option value="rss">内存</option>
+                <option value="gpu">显存</option>
+                <option value="disk">磁盘</option>
+              </select>
+            </label>
+            <label class="check-label"><input id="account-active" type="checkbox"> 只看活跃账户</label>
+            <button id="export-accounts" type="button" class="quiet">导出 CSV</button>
+          </div>
+          <div id="account-table"></div>
+          <p class="footnote" id="account-note">RSS 为账户进程常驻内存之和，共享页可能重复计入。进程 CPU 以单核为 100%。</p>
+        </div>
+      </details>
+
+      <section class="panel tasks" id="tasks" aria-labelledby="tasks-title">
+        <div class="section-head">
+          <div><h2 id="tasks-title">任务与队列</h2><p class="muted sub" id="task-caption">按节点和账户筛选任务</p></div>
+          <span id="queue-status" class="pill"></span>
+        </div>
+        <div class="filters" id="task-filters">
+          <label>节点 <select id="task-node"></select></label>
+          <label>账户 <select id="task-account"></select></label>
+        </div>
+        <div class="segments" aria-label="任务类型">
+          <button type="button" class="task-tab is-selected" data-view="queue" aria-pressed="true">Slurm 队列</button>
+          <button type="button" class="task-tab" data-view="gpu" aria-pressed="false">GPU 进程</button>
+          <button type="button" class="task-tab" data-view="process" aria-pressed="false">其他进程</button>
+        </div>
+        <div id="task-table"></div>
+      </section>
+      <footer class="footnote footer">时间使用北京时间 <span>·</span> 历史最多保留 5 天 <span>·</span> 台账只读</footer>
+    </div>
+  </main>
+</body>
+</html>

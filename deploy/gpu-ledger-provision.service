@@ -1,0 +1,17 @@
+[Unit]
+Description=Provision GPU Ledger users in Slurm and disk quota
+After=local-fs.target slurmctld.service
+Wants=slurmctld.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStartPre=/bin/sleep 2
+ExecStart=/usr/local/libexec/gpu-ledger-provision/provision-users.py
+UMask=0077
+NoNewPrivileges=yes
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=2min

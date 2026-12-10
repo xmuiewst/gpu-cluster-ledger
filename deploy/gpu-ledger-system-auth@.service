@@ -1,0 +1,18 @@
+[Unit]
+Description=GPU Ledger PAM authentication connection
+
+[Service]
+User=gpu-ledger
+Group=gpu-ledger
+ExecStart=/usr/bin/python3 -IB /home/gpu-ledger/services/gpu-ledger/pam_auth.py
+Environment=GPU_LEDGER_SERVICE_USER=gpu-ledger
+StandardInput=socket
+StandardOutput=inherit
+StandardError=journal
+UMask=0077
+LimitCORE=0
+RuntimeMaxSec=10
+MemoryMax=32M
+TasksMax=8
+CPUQuota=50%
+Nice=10

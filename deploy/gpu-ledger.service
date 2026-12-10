@@ -1,0 +1,44 @@
+[Unit]
+Description=GPU cluster usage dashboard
+Wants=network-online.target
+After=network-online.target gpu-ledger-auth.socket
+Requires=gpu-ledger-auth.socket
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/services/gpu-ledger
+Environment=GPU_LEDGER_ADDRESS=192.0.2.10
+Environment=GPU_LEDGER_PORT=8760
+EnvironmentFile=-%h/.config/gpu-ledger/ledger.env
+ExecStart=/usr/bin/python3 -B %h/services/gpu-ledger/server.py --bind ${GPU_LEDGER_ADDRESS} --port ${GPU_LEDGER_PORT} --config %h/.config/gpu-ledger --state %h/.local/state/gpu-ledger --auth-socket %t/gpu-ledger-auth.sock
+UnsetEnvironment=http_proxy https_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY SSH_AUTH_SOCK
+Environment=PYTHONUNBUFFERED=1
+Environment=GPU_LEDGER_SERVICE_USER=%u
+Environment=GPU_LEDGER_ADMIN_USER=%u
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/state/gpu-ledger
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+InaccessiblePaths=-%h/.ssh -%h/.codex -%h/.gemini -%h/.cache -%h/.config/gpu-ledger/android-signing
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+Nice=10
+CPUWeight=20
+IOWeight=20
+MemoryMax=128M
+TasksMax=48
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

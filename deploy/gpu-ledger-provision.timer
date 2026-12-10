@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically provision newly created GPU Ledger accounts
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=1min
+AccuracySec=1s
+Unit=gpu-ledger-provision.service
+
+[Install]
+WantedBy=timers.target

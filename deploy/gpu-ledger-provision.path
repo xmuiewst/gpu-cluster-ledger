@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch for newly created GPU Ledger accounts
+
+[Path]
+PathChanged=/etc/passwd
+PathModified=/etc/passwd
+Unit=gpu-ledger-provision.service
+
+[Install]
+WantedBy=multi-user.target

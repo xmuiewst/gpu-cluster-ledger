@@ -1,0 +1,15 @@
+[Unit]
+Description=GPU Ledger per-account disk usage
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/gpu-ledger-disk/disk_probe.py --output /var/lib/gpu-ledger-disk/usage.json
+StandardInput=null
+UMask=0027
+NoNewPrivileges=yes
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=5min
+TimeoutStopSec=5s

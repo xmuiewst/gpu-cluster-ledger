@@ -1,0 +1,14 @@
+[Unit]
+Description=GPU Ledger PAM authentication socket
+
+[Socket]
+ListenStream=/run/gpu-ledger/auth.sock
+SocketUser=gpu-ledger
+SocketGroup=gpu-ledger
+SocketMode=0600
+DirectoryMode=0750
+Accept=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

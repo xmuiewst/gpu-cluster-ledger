@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.env
+*.key
+*.crt
+*.cer
+*.crl
+*.mobileconfig
+*.apk
+*.jks
+*.keystore
+config/
+state/
+history/
+mobile/android/assets/*.cer

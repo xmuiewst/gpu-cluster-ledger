@@ -1,0 +1,10 @@
+[Unit]
+Description=Sample GPU Ledger disk usage hourly
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=1h
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
