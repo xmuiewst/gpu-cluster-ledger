@@ -108,7 +108,7 @@ The user-level installer expects the project at `~/services/gpu-ledger` unless `
 
 ```bash
 mkdir -p ~/services
-git clone https://github.com/OWNER/gpu-cluster-ledger.git ~/services/gpu-ledger
+git clone https://github.com/xmuiewst/gpu-cluster-ledger.git ~/services/gpu-ledger
 cd ~/services/gpu-ledger
 bash deploy/install-dashboard.sh
 ```
