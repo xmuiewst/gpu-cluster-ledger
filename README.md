@@ -166,3 +166,7 @@ This public tree intentionally excludes:
 - Real hostnames, LAN addresses, user names and institutional identifiers
 
 The source code in this repository contains no comments. Behavioral documentation is maintained in this README and in systemd unit descriptions.
+
+## License
+
+MIT
